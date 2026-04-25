@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ASIL 3D SYSTEM</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #050816, #000000);
+  font-family: Arial;
+}
+
+#panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: white;
+  z-index: 10;
+  background: rgba(0,0,0,0.4);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="panel">
+🧠 ASIL 3D SYSTEM<br>
+📁 Проекты + 💬 Диалоги + 🧠 Ядро
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+<script>
+
+// =====================
+// СЦЕНА
+// =====================
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// =====================
+// 🧠 ЯДРО ASIL
+// =====================
+const core = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 32),
+  new THREE.MeshBasicMaterial({ color: 0x00aaff })
+);
+scene.add(core);
+
+// =====================
+// 📁 УЗЛЫ (проекты + диалоги)
+// =====================
+const nodes = [];
+
+const data = [
+  "Проект: ASIL System",
+  "Проект: Idea Generator",
+  "Проект: Mind Model",
+  "Диалог: Эволюция",
+  "Диалог: Правила",
+  "Диалог: Архитектура",
+  "Память: Ядро",
+  "Память: Проекты",
+  "Память: Диалоги"
+];
+
+for (let i = 0; i < data.length; i++) {
+
+  const node = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+
+  const angle = (i / data.length) * Math.PI * 2;
+
+  node.position.x = Math.cos(angle) * 5;
+  node.position.y = Math.sin(i * 0.6) * 2;
+  node.position.z = Math.sin(angle) * 5;
+
+  node.userData = { name: data[i] };
+
+  scene.add(node);
+  nodes.push(node);
+}
+
+// =====================
+// ЛИНИИ СВЯЗИ
+// =====================
+const lines = [];
+
+function updateLines() {
+  lines.forEach(l => scene.remove(l));
+  lines.length = 0;
+
+  nodes.forEach(n => {
+    const geometry = new THREE.BufferGeometry().setFromPoints([
+      core.position,
+      n.position
+    ]);
+
+    const material = new THREE.LineBasicMaterial({ color: 0x1e90ff });
+
+    const line = new THREE.Line(geometry, material);
+    scene.add(line);
+    lines.push(line);
+  });
+}
+
+// =====================
+// КАМЕРА
+// =====================
+camera.position.z = 10;
+
+// =====================
+// КЛИК ПО УЗЛАМ
+// =====================
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+window.addEventListener("click", (event) => {
+
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+
+  const intersects = raycaster.intersectObjects(nodes);
+
+  if (intersects.length > 0) {
+    alert("🧠 " + intersects[0].object.userData.name);
+  }
+
+});
+
+// =====================
+// АНИМАЦИЯ
+// =====================
+function animate() {
+
+  requestAnimationFrame(animate);
+
+  core.rotation.y += 0.01;
+
+  nodes.forEach((n, i) => {
+    n.rotation.y += 0.01;
+    n.position.y += Math.sin(Date.now() * 0.001 + i) * 0.002;
+  });
+
+  updateLines();
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>

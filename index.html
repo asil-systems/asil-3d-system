@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>ASIL 3D SYSTEM</title>
+<title>ASIL 3D SYSTEM UPGRADED</title>
 
 <style>
 body {
@@ -18,10 +18,21 @@ body {
   left: 10px;
   color: white;
   z-index: 10;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.5);
   padding: 10px;
   border-radius: 8px;
-  font-size: 14px;
+}
+
+#infoBox {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  color: white;
+  background: rgba(0,0,0,0.6);
+  padding: 12px;
+  border-radius: 10px;
+  display: none;
+  max-width: 300px;
 }
 </style>
 </head>
@@ -29,16 +40,18 @@ body {
 <body>
 
 <div id="panel">
-🧠 ASIL 3D SYSTEM<br>
-📁 Проекты + 💬 Диалоги + 🧠 Ядро
+🧠 ASIL 3D UPGRADED SYSTEM<br>
+📁 Проекты + 💬 Диалоги + 🔗 Граф
 </div>
+
+<div id="infoBox"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 
 <script>
 
 // =====================
-// СЦЕНА
+// SCENE
 // =====================
 const scene = new THREE.Scene();
 
@@ -54,7 +67,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 // =====================
-// 🧠 ЯДРО ASIL
+// CORE
 // =====================
 const core = new THREE.Mesh(
   new THREE.SphereGeometry(1, 32, 32),
@@ -63,33 +76,35 @@ const core = new THREE.Mesh(
 scene.add(core);
 
 // =====================
-// 📁 УЗЛЫ (проекты + диалоги)
+// DATA
+// =====================
+const data = [
+  "ASIL CORE SYSTEM",
+  "PROJECT: Idea Generator",
+  "PROJECT: Mind Model",
+  "PROJECT: Teleport Engine",
+  "DIALOGUE: Evolution",
+  "DIALOGUE: Rules System",
+  "MEMORY: Structure",
+  "GRAPH: Knowledge Map"
+];
+
+// =====================
+// NODES
 // =====================
 const nodes = [];
 
-const data = [
-  "Проект: ASIL System",
-  "Проект: Idea Generator",
-  "Проект: Mind Model",
-  "Диалог: Эволюция",
-  "Диалог: Правила",
-  "Диалог: Архитектура",
-  "Память: Ядро",
-  "Память: Проекты",
-  "Память: Диалоги"
-];
-
-for (let i = 0; i < data.length; i++) {
+for(let i=0;i<data.length;i++){
 
   const node = new THREE.Mesh(
-    new THREE.SphereGeometry(0.25, 16, 16),
+    new THREE.SphereGeometry(0.3, 16, 16),
     new THREE.MeshBasicMaterial({ color: 0xffffff })
   );
 
   const angle = (i / data.length) * Math.PI * 2;
 
   node.position.x = Math.cos(angle) * 5;
-  node.position.y = Math.sin(i * 0.6) * 2;
+  node.position.y = Math.sin(i * 0.5) * 2;
   node.position.z = Math.sin(angle) * 5;
 
   node.userData = { name: data[i] };
@@ -99,21 +114,25 @@ for (let i = 0; i < data.length; i++) {
 }
 
 // =====================
-// ЛИНИИ СВЯЗИ
+// LINES
 // =====================
 const lines = [];
 
-function updateLines() {
+function updateLines(){
   lines.forEach(l => scene.remove(l));
   lines.length = 0;
 
-  nodes.forEach(n => {
+  nodes.forEach(n=>{
     const geometry = new THREE.BufferGeometry().setFromPoints([
       core.position,
       n.position
     ]);
 
-    const material = new THREE.LineBasicMaterial({ color: 0x1e90ff });
+    const material = new THREE.LineBasicMaterial({
+      color: 0x1e90ff,
+      transparent: true,
+      opacity: 0.6
+    });
 
     const line = new THREE.Line(geometry, material);
     scene.add(line);
@@ -122,17 +141,22 @@ function updateLines() {
 }
 
 // =====================
-// КАМЕРА
+// CAMERA
 // =====================
 camera.position.z = 10;
 
 // =====================
-// КЛИК ПО УЗЛАМ
+// UI
+// =====================
+const infoBox = document.getElementById("infoBox");
+
+// =====================
+// RAYCAST CLICK
 // =====================
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
-window.addEventListener("click", (event) => {
+window.addEventListener("click", (event)=>{
 
   mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
@@ -141,24 +165,38 @@ window.addEventListener("click", (event) => {
 
   const intersects = raycaster.intersectObjects(nodes);
 
-  if (intersects.length > 0) {
-    alert("🧠 " + intersects[0].object.userData.name);
+  if(intersects.length > 0){
+
+    const obj = intersects[0].object;
+
+    // 💡 highlight
+    nodes.forEach(n=>n.material.color.set(0xffffff));
+    obj.material.color.set(0x00aaff);
+
+    // 📦 show info
+    infoBox.style.display = "block";
+    infoBox.innerHTML = "🧠 NODE:<br>" + obj.userData.name;
+
+    // 🎯 camera focus
+    camera.position.x = obj.position.x * 0.5;
+    camera.position.y = obj.position.y * 0.5;
+
   }
 
 });
 
 // =====================
-// АНИМАЦИЯ
+// ANIMATION
 // =====================
-function animate() {
+function animate(){
 
   requestAnimationFrame(animate);
 
   core.rotation.y += 0.01;
 
-  nodes.forEach((n, i) => {
+  nodes.forEach((n,i)=>{
     n.rotation.y += 0.01;
-    n.position.y += Math.sin(Date.now() * 0.001 + i) * 0.002;
+    n.position.y += Math.sin(Date.now()*0.001 + i) * 0.002;
   });
 
   updateLines();
@@ -167,6 +205,13 @@ function animate() {
 }
 
 animate();
+
+// resize
+window.addEventListener("resize", ()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
 
 </script>
 

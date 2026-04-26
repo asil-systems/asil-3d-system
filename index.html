@@ -1,219 +1,79 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>ASIL 3D SYSTEM UPGRADED</title>
+import { useState } from "react";
+import { motion } from "framer-motion";
 
-<style>
-body {
-  margin: 0;
-  overflow: hidden;
-  background: radial-gradient(circle at center, #050816, #000000);
-  font-family: Arial;
-}
+export default function ASIL_UI() {
+  const [mode, setMode] = useState("prototype");
 
-#panel {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  color: white;
-  z-index: 10;
-  background: rgba(0,0,0,0.5);
-  padding: 10px;
-  border-radius: 8px;
-}
+  const states = [
+    { name: "CORE", desc: "FBCS / SCC / SGE", color: "bg-cyan-400/10" },
+    { name: "SYSTEMS", desc: "AI Idea Engine / Awake Layer", color: "bg-purple-400/10" },
+    { name: "APPLICATIONS", desc: "Tools / Communication", color: "bg-green-400/10" },
+    { name: "EXPERIMENTS", desc: "Music / Manga / Viral", color: "bg-pink-400/10" },
+    { name: "RESEARCH", desc: "Papers / SBIPF", color: "bg-yellow-400/10" }
+  ];
 
-#infoBox {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  color: white;
-  background: rgba(0,0,0,0.6);
-  padding: 12px;
-  border-radius: 10px;
-  display: none;
-  max-width: 300px;
-}
-</style>
-</head>
+  return (
+    <div className="min-h-screen text-white bg-[#05070C] p-6">
+      {/* TOP BAR */}
+      <div className="flex justify-between items-center mb-6">
+        <div className="text-xl tracking-widest">ASIL SYSTEM</div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setMode("prototype")}
+            className={`px-3 py-1 rounded ${mode === "prototype" ? "bg-white text-black" : "bg-white/10"}`}
+          >
+            PROTOTYPE
+          </button>
+          <button
+            onClick={() => setMode("os")}
+            className={`px-3 py-1 rounded ${mode === "os" ? "bg-white text-black" : "bg-white/10"}`}
+          >
+            ASIL OS
+          </button>
+        </div>
+      </div>
 
-<body>
+      {/* HERO */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-10"
+      >
+        <h1 className="text-4xl font-bold">State-Based System Interface</h1>
+        <p className="text-white/60">FBCS • SCC • SGE • SBIPF Core Architecture</p>
+      </motion.div>
 
-<div id="panel">
-🧠 ASIL 3D UPGRADED SYSTEM<br>
-📁 Проекты + 💬 Диалоги + 🔗 Граф
-</div>
+      {/* STATE GRID */}
+      <div className="grid md:grid-cols-3 gap-4">
+        {states.map((s, i) => (
+          <motion.div
+            key={i}
+            whileHover={{ scale: 1.02 }}
+            className={`p-5 rounded-xl border border-white/10 backdrop-blur ${s.color}`}
+          >
+            <div className="text-lg font-bold tracking-wide">{s.name}</div>
+            <div className="text-white/60 text-sm mt-1">{s.desc}</div>
+          </motion.div>
+        ))}
+      </div>
 
-<div id="infoBox"></div>
+      {/* OS MODE */}
+      {mode === "os" && (
+        <div className="mt-10 border border-white/10 rounded-xl p-5 bg-black/40">
+          <div className="text-sm text-white/60 mb-3">ASIL OS INTERFACE</div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="p-3 bg-white/5 rounded">CORE TERMINAL</div>
+            <div className="p-3 bg-white/5 rounded">STATE MONITOR</div>
+            <div className="p-3 bg-white/5 rounded">SIGNAL FLOW</div>
+            <div className="p-3 bg-white/5 rounded">RESEARCH NODE</div>
+          </div>
+        </div>
+      )}
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-
-<script>
-
-// =====================
-// SCENE
-// =====================
-const scene = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(
-  75,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  1000
-);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
-
-// =====================
-// CORE
-// =====================
-const core = new THREE.Mesh(
-  new THREE.SphereGeometry(1, 32, 32),
-  new THREE.MeshBasicMaterial({ color: 0x00aaff })
-);
-scene.add(core);
-
-// =====================
-// DATA
-// =====================
-const data = [
-  "ASIL CORE SYSTEM",
-  "PROJECT: Idea Generator",
-  "PROJECT: Mind Model",
-  "PROJECT: Teleport Engine",
-  "DIALOGUE: Evolution",
-  "DIALOGUE: Rules System",
-  "MEMORY: Structure",
-  "GRAPH: Knowledge Map"
-];
-
-// =====================
-// NODES
-// =====================
-const nodes = [];
-
-for(let i=0;i<data.length;i++){
-
-  const node = new THREE.Mesh(
-    new THREE.SphereGeometry(0.3, 16, 16),
-    new THREE.MeshBasicMaterial({ color: 0xffffff })
+      {/* FOOTER */}
+      <div className="mt-10 text-xs text-white/30">
+        ASIL UI SYSTEM v3 • State-Based Interface Layer
+      </div>
+    </div>
   );
-
-  const angle = (i / data.length) * Math.PI * 2;
-
-  node.position.x = Math.cos(angle) * 5;
-  node.position.y = Math.sin(i * 0.5) * 2;
-  node.position.z = Math.sin(angle) * 5;
-
-  node.userData = { name: data[i] };
-
-  scene.add(node);
-  nodes.push(node);
 }
-
-// =====================
-// LINES
-// =====================
-const lines = [];
-
-function updateLines(){
-  lines.forEach(l => scene.remove(l));
-  lines.length = 0;
-
-  nodes.forEach(n=>{
-    const geometry = new THREE.BufferGeometry().setFromPoints([
-      core.position,
-      n.position
-    ]);
-
-    const material = new THREE.LineBasicMaterial({
-      color: 0x1e90ff,
-      transparent: true,
-      opacity: 0.6
-    });
-
-    const line = new THREE.Line(geometry, material);
-    scene.add(line);
-    lines.push(line);
-  });
-}
-
-// =====================
-// CAMERA
-// =====================
-camera.position.z = 10;
-
-// =====================
-// UI
-// =====================
-const infoBox = document.getElementById("infoBox");
-
-// =====================
-// RAYCAST CLICK
-// =====================
-const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-
-window.addEventListener("click", (event)=>{
-
-  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-  raycaster.setFromCamera(mouse, camera);
-
-  const intersects = raycaster.intersectObjects(nodes);
-
-  if(intersects.length > 0){
-
-    const obj = intersects[0].object;
-
-    // 💡 highlight
-    nodes.forEach(n=>n.material.color.set(0xffffff));
-    obj.material.color.set(0x00aaff);
-
-    // 📦 show info
-    infoBox.style.display = "block";
-    infoBox.innerHTML = "🧠 NODE:<br>" + obj.userData.name;
-
-    // 🎯 camera focus
-    camera.position.x = obj.position.x * 0.5;
-    camera.position.y = obj.position.y * 0.5;
-
-  }
-
-});
-
-// =====================
-// ANIMATION
-// =====================
-function animate(){
-
-  requestAnimationFrame(animate);
-
-  core.rotation.y += 0.01;
-
-  nodes.forEach((n,i)=>{
-    n.rotation.y += 0.01;
-    n.position.y += Math.sin(Date.now()*0.001 + i) * 0.002;
-  });
-
-  updateLines();
-
-  renderer.render(scene, camera);
-}
-
-animate();
-
-// resize
-window.addEventListener("resize", ()=>{
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-</script>
-
-</body>
-</html>
